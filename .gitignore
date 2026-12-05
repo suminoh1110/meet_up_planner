@@ -4,6 +4,7 @@
 !.env.example
 
 # 데이터베이스
+data/
 *.db
 *.sqlite
 *.sqlite3
