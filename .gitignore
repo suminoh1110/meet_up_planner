@@ -1,0 +1,27 @@
+# 비밀값 (지도 API 키 등)
+.env
+.env.*
+!.env.example
+
+# 데이터베이스
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 편집기 · OS · 로컬 설정
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
