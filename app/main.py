@@ -5,6 +5,7 @@
 """
 
 import hmac
+import os
 import re
 import secrets
 from contextlib import asynccontextmanager
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Annotated, Optional
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
@@ -33,6 +35,15 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="meet_up_planner", lifespan=lifespan)
+cors_origins = [origin.strip() for origin in os.getenv(
+    "CORS_ORIGINS", "https://suminoh1110.github.io"
+).split(",") if origin.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Participant-Token", "X-Admin-Token"],
+)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 

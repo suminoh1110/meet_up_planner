@@ -17,8 +17,20 @@ function h(tag, attrs, ...children) {
   return el;
 }
 
+const API_BASE = (window.MUP_CONFIG?.API_BASE || "").replace(/\/+$/, "");
+
+function meetupPageHref(id) {
+  if (window.MUP_CONFIG?.PAGES_MODE) return "./meetup.html?id=" + encodeURIComponent(id);
+  return "/m/" + encodeURIComponent(id);
+}
+
+function meetupPageUrl(id) {
+  if (window.MUP_CONFIG?.PAGES_MODE) return new URL(meetupPageHref(id), location.href).href;
+  return `${location.origin}${meetupPageHref(id)}`;
+}
+
 async function api(method, path, body, headers = {}) {
-  const res = await fetch(path, {
+  const res = await fetch(API_BASE + path, {
     method,
     headers: { "Content-Type": "application/json", ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),

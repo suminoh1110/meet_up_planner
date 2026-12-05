@@ -1,6 +1,7 @@
 // 모임 페이지: 날짜·장소 올리기 → 중복 투표 → 확정
 
-const meetupId = decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] || "");
+const meetupId = new URLSearchParams(location.search).get("id") ||
+  decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] || "");
 const $ = (id) => document.getElementById(id);
 
 // 링크로 받은 토큰(#admin=..., #me=...)은 이 기기에 저장하고 주소창에서 지운다.
@@ -8,7 +9,7 @@ const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.hash.slice(1));
   if (params.get("admin")) store.set("admin:" + meetupId, params.get("admin"));
   if (params.get("me")) store.set("me:" + meetupId, params.get("me"));
-  if (location.hash) history.replaceState(null, "", location.pathname);
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 })();
 
 const adminToken = () => store.get("admin:" + meetupId);
@@ -51,7 +52,7 @@ async function load({ force = false } = {}) {
     box.replaceChildren(
       h("h2", {}, ex.status === 404 ? "모임을 찾을 수 없어요" : "불러오지 못했어요"),
       h("p", { class: "muted" }, ex.message),
-      h("a", { href: "/" }, "처음으로"),
+      h("a", { href: window.MUP_CONFIG?.PAGES_MODE ? "./" : "/" }, "처음으로"),
     );
     box.classList.remove("hidden");
   }
@@ -91,7 +92,7 @@ function render() {
       ? [
           `${state.me.name}(으)로 참가 중 · `,
           h("button", { class: "ghost", style: "padding:0;text-decoration:underline", onclick: () =>
-            copyText(`${location.origin}/m/${encodeURIComponent(meetupId)}#me=${encodeURIComponent(myToken())}`,
+            copyText(`${meetupPageUrl(meetupId)}#me=${encodeURIComponent(myToken())}`,
               "내 링크를 복사했어요. 본인만 쓰세요") }, "다른 기기에서 이어서 하기 링크 복사"),
         ]
       : []),
@@ -445,9 +446,9 @@ $("next").addEventListener("click", () => {
 });
 
 $("share").addEventListener("click", () =>
-  copyText(`${location.origin}/m/${encodeURIComponent(meetupId)}`, "초대 링크를 복사했어요"));
+  copyText(meetupPageUrl(meetupId), "초대 링크를 복사했어요"));
 $("copy-admin").addEventListener("click", () =>
-  copyText(`${location.origin}/m/${encodeURIComponent(meetupId)}#admin=${encodeURIComponent(adminToken())}`,
+  copyText(`${meetupPageUrl(meetupId)}#admin=${encodeURIComponent(adminToken())}`,
     "관리 링크를 복사했어요. 친구들에게는 보내지 마세요"));
 $("refresh").addEventListener("click", () => load());
 

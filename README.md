@@ -49,8 +49,19 @@ py -3.12 -m venv .venv
 
 로그인은 없다. 이름 등록 시 받은 토큰이 브라우저에 저장되어 본인을 구분한다. 다른 기기에서 이어서 하려면 페이지 아래 "다른 기기에서 이어서 하기 링크"를 쓴다.
 
+## GitHub Pages 배포
+
+Pages는 정적 화면만 호스팅하므로 API는 Render에서 별도로 실행한다. 이 저장소는 루트의 `index.html`과 `meetup.html`을 사용하며, CSS·JS는 `./app/static/` 상대 경로로 불러온다. `config.js`의 API 주소와 `render.yaml`의 서비스 이름은 서로 맞아야 한다.
+
+1. GitHub 저장소의 **Settings → Pages**에서 배포 방식을 **Deploy from a branch**로 선택한다.
+2. 브랜치 `feat/basic-site`, 폴더 `/ (root)`를 선택하고 저장한다.
+3. Render에서 **New → Blueprint**로 이 저장소와 `render.yaml`을 연결해 API 서비스를 만든다. Blueprint에는 SQLite 파일을 배포 후에도 보존하기 위해 유료 서비스와 영속 디스크가 설정돼 있다.
+4. Pages 주소가 `https://suminoh1110.github.io/meet_up_planner/`인지 확인한다. 주소가 다르면 Render의 `CORS_ORIGINS`와 `config.js`를 함께 바꾼다.
+
+Render 서비스가 준비되면 `https://meet-up-planner-api.onrender.com/` 응답을 확인하고, Pages에서 모임 생성·초대·투표를 점검한다. GitHub Pages 설정과 Render Blueprint 연결은 각 계정의 대시보드에서 저장해야 배포가 시작된다.
+
 ## 상태
 
 - [x] 날짜 선택 · 날짜별 장소 올리기 · 중복 투표 · 확정
 - [ ] 중간 지점 추천 (대중교통 소요 시간 API 검토 필요)
-- [ ] 배포
+- [ ] Pages와 API 호스팅 계정 연결 및 공개 배포
